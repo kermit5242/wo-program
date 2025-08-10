@@ -1,0 +1,21 @@
+.wo-program input, .wo-program textarea {
+    background-color: transparent;
+    border: 0;
+    vertical-align: text-top;
+}
+
+.wo-program th {
+    border: 0;
+}
+
+.wo-program tbody th {
+    border-bottom: 1px solid #ccc;
+}
+
+.wo-program .table>thead {
+    vertical-align: top!important;
+}
+
+.rtl input, .rtl textarea .rtl select {
+    direction: rtl;
+}
