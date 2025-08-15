@@ -1,6 +1,7 @@
 <?php
 get_header(); 
 $trainingProgram = getTrainingProgram ();
+
 ?>
 <section class="container my-4 p-5">
  <h1><?php _e('תוכנית אימונים'); ?></h1>
@@ -30,15 +31,22 @@ else {
             </th>
         </tr>
     </thead>
-    <tbody id="program_tbody">
-        <?php 
-        foreach ($trainingProgram['items'] as $term_id => $xr_items) {
-            $bodypart = get_term($term_id,'body-section');
-            if(isset($bodypart -> term_id)) {
+    <?php 
+    foreach ($trainingProgram['items'] as $term_id => $xr_items) {
+        $bodypart = get_term($term_id,'body-section');
+        if(isset($bodypart -> term_id)) {
+            $tbodyId = $bodypart -> term_id;
+            $bodyPartName = $bodypart -> name;
+        }
+        else {
+            $tbodyId = 'rogue';
+            $bodyPartName = 'לא מסווג';
+        }
         ?>
-        <tr id="bodypart-title<?php echo $bodypart -> term_id; ?>">
+    <tbody id="bodypart-title-<?php echo $tbodyId; ?>" class="program_tbody">
+        <tr>
             <th colspan="5">
-                <strong><?php echo $bodypart -> name; ?></strong>
+                <strong><?php _e($bodyPartName); ?></strong>
             </th>
         </tr>
         <tr>
@@ -49,7 +57,7 @@ else {
             <th>&nbsp;</th>
         </tr>
         <?php
-            }
+            
         foreach ($xr_items as $key => $item) {
             ?>
         <tr class="itemline" data-belogns2bodypart="<?php echo $term_id; ?>" id="itemline<?php echo $key; ?>">
@@ -61,9 +69,12 @@ else {
         </tr>
         <?php
         }
-    }
     ?>
     </tbody>
+    <?php
+    }
+    ?>
+    
 </table>
 <a class="btn btn-primary" href="<?php echo site_url(); ?>/wo-pdf/" class="btn btn-success my-3" id="updat-program"><?php _e('רוצה להדפיס'); ?></a>
 <?php } ?>

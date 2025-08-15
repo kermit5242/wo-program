@@ -2,14 +2,14 @@ training_program_manager = (function(win, $){
     
     return {
         init: function(){
-            const ajaxurl       = $('#wo-program-list-table').data('ajax-url');
-            const the_nonce     = $('#_wpnonce').val();
+            let ajaxurl       = $('body').data('ajax-url');
             const httpRef       = $('#_wp_http_referer').val();
             const updatables    = $('.data-update');
             let value2update;
             let data2upate;
             $(updatables).change(function (e) {
                 let myDataEl = e.target;
+                let the_nonce     = $('#_wpnonce').val();
                 let isXr = ('sets' === $(e.target).attr('name') || 'reps' === $(e.target).attr('name') || 'comment' === $(e.target).attr('name') );
                 value2update = myDataEl.value;
                 data2upate = $(myDataEl).attr('name');
@@ -23,7 +23,7 @@ training_program_manager = (function(win, $){
                 if(isXr) {
                     action = 'receiveXr';
                     data.xrid = $(this).closest('tr').attr('id').replace(/itemline/,'');
-                    data.action = 'update';
+                    data.program_action = 'update';
                 }
                 else {
                     action = 'receiveData';
@@ -45,7 +45,29 @@ training_program_manager = (function(win, $){
                     $(e.target).trigger('change');
                 }
             });
-            
+            const add2programButton = $('.add2program');
+            $(add2programButton).click(function (e) {
+                const programIcon = $('.wo-program-icon');
+                programIcon[0].classList.add('boing');
+                const xrid = $(e.target).data('xrid');
+                let the_nonce = $(e.target).data('nonce');
+                jQuery.ajax({ 
+                    type: 'post',
+                    url: ajaxurl,
+                    data: {
+                        action: 'receiveXr',
+                        program_action: 'add',
+                        xrid:xrid,
+                        add2program_nonce: the_nonce
+                    },
+                    success: function(response) {
+                        console.log(response);
+                    },
+                    error: function(error) {
+                        console.log('this didnt work.' + error.message);
+                    }
+                });
+            });
         }
     };
     /*

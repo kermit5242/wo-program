@@ -12,7 +12,7 @@ define( 'WZ_A2PW_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 require_once( WZ_A2PW_PLUGIN_DIR . 'includes/class.session.php' );
 
 function wz_add2program_scripts () {
-    wp_enqueue_script('wz_add2program_scripts', plugin_dir_url( __FILE__ ). 'assets/manage_program.js', false, true);
+    wp_enqueue_script('wz_add2program_scripts', plugin_dir_url( __FILE__ ). 'assets/manage_program.js?ver=2', false, true);
     wp_enqueue_style('wz_add2program_style', plugin_dir_url( __FILE__ ) . 'assets/manage_program.css');
 }
 
@@ -69,7 +69,7 @@ function receiveXr() {
   $data2upate     = sanitize_text_field($_POST['data2upate']);
   $value2update   = sanitize_text_field($_POST['value2update']);
   $xr_id          = sanitize_text_field($_POST['xrid']);
-  $action         = sanitize_text_field($_POST['action']);
+  $action         = sanitize_text_field($_POST['program_action']);
   switch($action) {
     case 'update':
       updateExercise($xr_id, $data2upate, $value2update);
@@ -90,17 +90,17 @@ function receiveXr() {
 }
 
 function addExercise($id, $xrObj = '') {
+  session_start();
   $trainingProgram = getTrainingProgramArray ();
   $exercises = $trainingProgram['exercises'];
-  if(!isset($exercises[$id])) {
-    $exercises[$id] = [
-      'reps'  => (isset($xrObj['reps']))?$xrObj['reps']:12,
-      'sets'  => (isset($xrObj['sets']))?$xrObj['sets']:4,
-      'comment' => (isset($xrObj['comment']))?$xrObj['comment']:''
-    ];
-  }
+  $exercises[$id] = [
+    'reps'  => (isset($xrObj['reps']))?$xrObj['reps']:12,
+    'sets'  => (isset($xrObj['sets']))?$xrObj['sets']:4,
+    'comment' => (isset($xrObj['comment']))?$xrObj['comment']:''
+  ];
   $trainingProgram['exercises'] = $exercises;
   Session::write('training_program', $trainingProgram);
+  dd(Session::read('training_program'));
 }
 
 function deleteExercise($id) {
@@ -132,6 +132,7 @@ function updateProgram($key, $value='') {
 }
 
 function getTrainingProgramArray () {
+  session_start();
   if (!$training_program = Session::read('training_program')) {
     createWorkoutProgramSession([],date('j-n-Y'));
   }
